@@ -1,0 +1,223 @@
+{
+  "series": [
+    {
+      "picks": [
+        "Unit 01",
+        "Unit 02",
+        "Unit 03",
+        "Unit 04",
+        "Unit 05",
+        "Unit 06",
+        "Unit 07",
+        "Unit 08",
+        "Unit 09",
+        "Unit 10"
+      ],
+      "bans": [
+        "Unit 21",
+        "",
+        "",
+        "",
+        "",
+        "Unit 22",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "winner": "A"
+    },
+    {
+      "picks": [
+        "Unit 21",
+        "Unit 13",
+        "Unit 14",
+        "Unit 15",
+        "Unit 16",
+        "Unit 12",
+        "Unit 17",
+        "Unit 18",
+        "Unit 19",
+        "Unit 20"
+      ],
+      "bans": [
+        "Unit 31",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "winner": "B"
+    },
+    {
+      "picks": [
+        "Unit 22",
+        "Unit 23",
+        "Unit 24",
+        "Unit 25",
+        "Unit 26",
+        "Unit 27",
+        "Unit 28",
+        "Unit 29",
+        "Unit 30",
+        "Unit 31"
+      ],
+      "winner": "A",
+      "bans": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "picks": [
+        "Unit 32",
+        "Unit 33",
+        "Unit 34",
+        "Unit 35",
+        "Unit 36",
+        "Unit 37",
+        "Unit 38",
+        "Unit 39",
+        "Unit 40",
+        "Unit 41"
+      ],
+      "winner": "B",
+      "bans": [
+        "Unit 47",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "picks": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "winner": null,
+      "bans": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "pools": [
+        [
+          "Unit 01",
+          "Unit 42",
+          "Unit 43"
+        ],
+        [
+          "Unit 12",
+          "Unit 42",
+          "Unit 43"
+        ],
+        [
+          "Unit 22",
+          "Unit 44",
+          "Unit 45"
+        ],
+        [
+          "Unit 32",
+          "Unit 46",
+          "Unit 48"
+        ],
+        [
+          "Unit 41",
+          "Unit 47",
+          "Unit 49"
+        ]
+      ],
+      "total": 16,
+      "remaining": {
+        "Unit 42": 0,
+        "Unit 43": 0,
+        "Unit 44": 8,
+        "Unit 45": 8,
+        "Unit 46": 8,
+        "Unit 47": 8,
+        "Unit 48": 8,
+        "Unit 49": 8
+      }
+    },
+    {
+      "pools": [
+        [
+          "Unit 01",
+          "Unit 42",
+          "Unit 43"
+        ],
+        [
+          "Unit 12",
+          "Unit 42",
+          "Unit 43",
+          "Unit 50"
+        ],
+        [
+          "Unit 22",
+          "Unit 44",
+          "Unit 45"
+        ],
+        [
+          "Unit 32",
+          "Unit 46",
+          "Unit 48"
+        ],
+        [
+          "Unit 41",
+          "Unit 47",
+          "Unit 49"
+        ]
+      ],
+      "total": 32,
+      "remaining": {
+        "Unit 42": 8,
+        "Unit 43": 8,
+        "Unit 44": 16,
+        "Unit 45": 16,
+        "Unit 46": 16,
+        "Unit 47": 16,
+        "Unit 48": 16,
+        "Unit 49": 16,
+        "Unit 50": 16
+      }
+    }
+  ]
+}

@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>Crosscheck · Coach walkthrough</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182d35;background:#f1f4f3;font:15px/1.5 "Segoe UI",Arial,sans-serif}button,input{font:inherit;color:inherit}
+button{padding:9px 14px;background:white;border:1px solid #c4d1ce;border-radius:7px;cursor:pointer;font-size:14px;font-weight:600}
+button:hover:not(:disabled){border-color:#145958;background:#e3f3ed;color:#073735}button:disabled{opacity:.46;cursor:default}
+:focus-visible{outline:3px solid #287bce;outline-offset:2px}
+header{background:#0e3037;color:#fff;border-bottom:4px solid #98dcac}
+main,.wrap{max-width:1240px;margin:auto;padding:24px 32px}.bar,nav,.pair,.between{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.logo{display:inline-grid;width:35px;height:35px;background:#beedb9;border-radius:9px;place-items:center;transform:rotate(-6deg);color:#113731;font:bold 26px Georgia}
+h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-1px}h2{font-size:23px;letter-spacing:-.7px}h3{font-size:17px}
+header p{color:#b7c9ca}header button{background:transparent;color:white;border-color:#55757c}
+.eyebrow,small,.slot{font:600 11px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:1.2px}
+.eyebrow{color:#45706b} header .eyebrow{color:#a9e5ae}
+.meta{color:#516a72;font-size:13px}.series{background:white;border:1px solid #d4dfdc;padding:15px 20px;border-radius:12px}
+.score{font:bold 24px Consolas,monospace;letter-spacing:3px}.series button{border-color:transparent;background:#f1f5f3;min-width:90px}
+.series button[aria-current=true]{background:#103f43;color:white}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;margin-top:22px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.team,aside{min-width:0;background:white;border:1px solid #d4dfdc;border-radius:12px;overflow:hidden}
+.team b{display:inline-grid;place-items:center;font-size:15px;width:31px;height:31px;border-radius:7px;background:var(--ink);color:white}
+.team{--ink:#125b68;--wash:#ecf6f6;border-top:4px solid var(--ink)}.team:nth-child(2){--ink:#794579;--wash:#f9f1f9}
+.team .pair{padding:15px 16px;background:var(--wash)}.team h3{color:var(--ink)}
+.blocks{padding:14px 16px 17px}.blocks .eyebrow{margin-bottom:8px}.slot{color:#68817d;letter-spacing:0}
+label{display:flex;align-items:center;gap:8px;margin:7px 0}input{width:100%;border:1px solid #bfcfcb;background:#fcfdfd;border-radius:6px;padding:8px 10px;min-width:0}
+input::placeholder{color:#778b8c;font-size:13px}input[aria-invalid=true]{border-color:#b63830;background:#fff1ef}input:disabled{color:#1b3139;background:#edf2f1;opacity:1}
+.bans{border-top:1px solid #e1eae7;margin-top:16px;padding-top:12px}.bans>div{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.bans input{font-size:13px;padding:6px}
+.bans label{margin:4px 0;gap:4px}aside{padding:19px;align-self:start}
+hr{border:0;border-top:1px solid #dae3e0;margin:20px 0}.heading{margin:4px 0 14px}
+#feedback{margin:14px 0;padding:12px 14px;background:#e2eee9;color:#164c3d;font-size:14px;border-radius:7px;overflow-wrap:anywhere}
+#feedback.error{background:#ffede8;color:#913329}#feedback p+p{margin-top:4px}
+.action{background:#135352;color:white;border-color:#135352}.action.alt{background:#704070;border-color:#704070}
+#pool{margin-top:12px;overflow-wrap:anywhere}.pill{display:inline-block;font-size:13px;padding:3px 7px;background:#ecf1ef;border-radius:5px;margin:4px 4px 0 0;max-width:100%}
+.poolgame{margin-bottom:12px}.foot{margin-top:24px;font-size:13px;color:#587072}strong{font-weight:650}#notice{min-height:21px;color:#40705e;font-size:13px}
+@media(max-width:940px){.layout{grid-template-columns:1fr}main,.wrap{padding:18px}nav{gap:5px}.series button{min-width:0;padding:8px}}
+@media(max-width:560px){.teams{grid-template-columns:1fr}main,.wrap{padding:14px}.series{padding:12px}.series button{font-size:12px;padding:6px}.heading h2{font-size:20px}}
+
+#planning{margin-top:22px;padding:20px;background:white;border:1px solid #c9d9d5;border-radius:12px}
+#planning h2{font-size:21px}#planning h3{font-size:15px}
+#planning .meta{max-width:890px;margin-top:6px}
+#planning textarea{border:1px solid #bfcfcb;border-radius:7px;min-width:0;width:100%;padding:8px;background:#fcfdfd;font:14px/1.45 "Segoe UI",Arial,sans-serif;color:inherit;resize:vertical}
+#planning textarea[aria-invalid="true"]{border-color:#b63830}
+#planning label{display:block;font-size:14px;font-weight:650;color:#23474a;margin:8px 0}
+#reserves{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:12px 0}
+#reserves article{min-width:0;overflow-wrap:anywhere;border-top:2px solid #b7d1ca;padding-bottom:8px}
+#reserves article strong{font-size:14px;color:#135352;display:block;margin-top:6px}
+#reserves article p{font-size:13px;margin-top:4px}#reserves article .blocked{color:#875022}#reserves article .open{color:#11523b}
+#reserveSummary{background:#e7f4ed;padding:14px 16px 15px;border-radius:8px;overflow-wrap:anywhere}
+#reserveSummary.warn{background:#fff1df;color:#713b12}#reserveSummary.idle{background:#eff4f5}
+#reserveSummary p{margin-top:4px;font-size:14px}
+#reserveSummary ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:9px;padding:0;margin:8px 0}
+#reserveSummary li{background:white;color:#123e43;border:1px solid #b9d5c9;border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}
+#reserveSummary li strong{display:block;font-size:16px}
+#reserveSummary h3+ol{margin-top:9px}
+#reserveSummary .lineupTitle{margin-top:15px}
+#planning button[aria-pressed="true"]{background:#103f43;color:white}
+#modeInfo{min-height:20px}#poolNotice{color:#425862}
+@media(max-width:880px){#reserves{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){#reserves{grid-template-columns:1fr}#planning{padding:14px}}
+body.guided>header,body.guided>main,body:not(.guided)>#tour,#tour [hidden]{display:none!important}
+#tour{min-height:100vh;background:#eff4f1;color:#173b3a}
+#tour .tourwrap{width:min(1200px,92%);margin:auto}
+#tour .tourbar{background:#0e3037;color:white}
+#tour .tourbar>.tourwrap{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:14px}
+#tour .tourbar button{background:transparent;border-color:#5c797c;color:#fff}
+#tour .brand{font-size:25px;letter-spacing:-1px}
+#tour .tourlabel,#tourintro span{font:600 13px/1.4 Consolas,monospace;letter-spacing:1.1px;text-transform:uppercase}
+#tour .tourbar .tourlabel{color:#a8edc3;margin-left:10px}
+#tour .desk{padding:clamp(18px,4vh,46px) 0 20px}
+#tourstage,#tourpick{font-weight:650;font-size:16px}
+#toursteps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
+#toursteps div{border-top:4px solid #c5d6ce;padding-top:7px;color:#546f6d;font-weight:600}
+#toursteps .passed{border-top-color:#70ac8a}
+#toursteps .current{color:#07584f;border-top-color:#095b53}
+#tour .actionline{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:clamp(22px,4vh,50px) 0}
+#tour h1{font-size:clamp(27px,3vw,45px);line-height:1.12;letter-spacing:-1.4px}
+#tour .actionline p{font-size:clamp(16px,1.4vw,20px);margin-top:10px;color:#465f5d}
+#advance{background:#105c51;padding:15px 21px;min-width:230px;flex-shrink:0;font-size:17px;border-radius:9px}
+#advance:hover{background:#083f38;color:white}
+#tourintro,#tourcards{display:grid;gap:12px;margin:13px 0}
+#tourintro{grid-template-columns:repeat(3,1fr)}
+#tourcards{grid-template-columns:repeat(5,1fr)}
+#tourintro>div,#tourcards>div{background:white;border:1px solid #cddfd6;border-radius:12px;padding:clamp(14px,1.6vw,24px)}
+#tourintro span{color:#437c69}
+#tourintro b{display:block;font-size:23px;margin:25px 0 8px}
+#tourcards h2{font-size:17px;margin-bottom:9px;letter-spacing:0}
+#tourcards strong{font-size:clamp(20px,2vw,29px);display:block;line-height:1.3}
+#tourcards p{font-size:14px;margin-top:6px;color:#4f6763}
+#tourcards .tight{background:#fff5e9;color:#873d13;border-color:#d8ac84}
+#tourcards .changed{background:#dbf3e3;border-color:#7abb99}
+#tourresult{padding:20px 24px;background:#103c3b;color:#f1fff7;border-radius:12px;border-left:6px solid #7ed8a6}
+#tourresult.short{border-color:#ffb67c}
+#tourresult strong{font-size:22px}
+#tourresult p{font-size:17px;margin-top:4px;color:#d4eae2}
+#tour .tourfoot{font-size:14px;color:#4f6865;margin-top:22px}
+@media(min-width:851px) and (max-height:800px){
+  #tour .tourbar>.tourwrap{padding:9px 0}
+  #tour .desk{padding:15px 0}
+  #toursteps,#tour .actionline{margin:15px 0}
+  #tour h1{font-size:32px}
+  #tour .actionline p{font-size:16px;margin-top:6px}
+  #tourcards>div,#tourresult{padding:14px}
+  #tour .tourfoot{margin-top:12px}
+}
+@media(max-width:850px){#tourcards{grid-template-columns:repeat(2,1fr)}#tourintro{grid-template-columns:1fr}#tour .actionline{align-items:flex-start;flex-direction:column}#toursteps{grid-template-columns:1fr 1fr}#tour .tourbar .tourlabel{display:none}}
+
+</style>
+</head>
+<body class="guided">
+<section id="tour" aria-label="Guided sample">
+  <div class="tourbar"><div class="tourwrap">
+    <div class="pair"><b class="brand">Crosscheck</b><span class="tourlabel">Coach walkthrough</span></div>
+    <button id="free">Open full planner</button>
+  </div></div>
+  <div class="tourwrap desk">
+    <div class="between"><span class="tourlabel" id="tourmatch">Synthetic series · Best of five</span>
+      <span id="tourstage">Offline sample</span></div>
+    <div id="toursteps" aria-hidden="true"><div>01 &nbsp; Check pools</div><div>02 &nbsp; Add a choice</div><div>03 &nbsp; Opponent pick</div><div>04 &nbsp; Undo</div></div>
+    <div class="actionline">
+      <div aria-live="polite"><h1 id="tourtitle">Can all five roles draft a different name?</h1>
+        <p id="tourcopy">Start a tied series at Game 3. See which two roles depend on the same pick.</p></div>
+      <button id="advance" class="action">Start sample series</button>
+    </div>
+    <div id="tourbody" hidden>
+      <div class="between"><span class="tourlabel" id="tourview"></span><span id="tourpick"></span></div>
+      <div id="tourcards"></div>
+      <div id="tourresult" role="status"></div>
+    </div>
+    <div id="tourintro">
+      <div><span>01 &nbsp; SERIES</span><b>Team A &nbsp; 1–1 &nbsp; Team B</b><p>Two games recorded. The next draft is empty.</p></div>
+      <div><span>02 &nbsp; RESERVES</span><b>Five role pools</b><p>Earlier picks stay locked for both sides.</p></div>
+      <div><span>03 &nbsp; WHAT IF</span><b>One opponent pick</b><p>Change the forecast and undo the move.</p></div>
+    </div>
+    <div class="between tourfoot"><span>Fictional picks · The projection ignores current bans. Check legality on the draft board.</span>
+      <button id="restart" hidden>Restart sample</button></div>
+  </div>
+</section>
+
+<header><div class="wrap between"><div class="pair"><div><h1>Crosscheck</h1><div class="eyebrow">Fearless series desk &nbsp; / &nbsp; Best of five</div></div></div>
+<div class="bar"><button id="guide">Start guided sample</button><button id="example">Load example</button><button id="undo">Undo</button><button id="reset">New series</button></div></div></header>
+<main>
+<section class="series between"><div class="pair"><strong>Team A</strong><span id="score" class="score"></span><strong>Team B</strong></div><nav aria-label="Series games" id="games"></nav></section>
+<div class="bar" style="margin-top:12px"><a href="#planning" style="color:#125b68;font-weight:650">Check role reserves ↓</a></div>
+<div class="layout">
+<section><div class="between heading"><div><div id="stage" class="eyebrow"></div><h2 id="title"></h2></div><span class="meta" id="count"></span></div>
+<div class="teams" id="teams"></div>
+<div role="status" aria-live="polite" id="feedback"></div>
+<div class="between"><div id="decide" class="pair"><button id="winA" class="action">Record Team A win</button><button id="winB" class="action alt">Record Team B win</button></div>
+<button id="reopen">Edit this game</button></div><div role="status" id="notice"></div>
+</section>
+<aside><div class="between"><h3>Unavailable picks</h3><strong id="total"></strong></div><p class="meta">Both teams share this list. Only picks from earlier games are locked.</p><div id="pool"></div>
+<hr><h3>Coach’s notes</h3><p class="meta" style="margin-top:6px">Enter five picks per team. Bans are optional and apply to this game only. A pick cannot match a prior pick, a current ban or another current pick.</p>
+<p class="meta" style="margin-top:10px">Names ignore case and extra whitespace. Use a consistent spelling for each choice. No roster lookup is performed.</p>
+<hr><button id="save">Export series</button> <button id="load">Import</button><input type="file" id="file" accept=".json,application/json" hidden>
+<p class="meta" style="margin-top:10px">Export a local JSON file before closing this tab. Reloading clears this workspace.</p></aside>
+</div>
+<section id="planning" aria-labelledby="plannerTitle">
+  <div class="between"><div><div class="eyebrow">Coach workspace · One team</div><h2 id="plannerTitle">Can five roles still draft five different names?</h2></div>
+  <div class="bar"><button id="samplePools">Try sample pools</button><button id="clearPools">Clear pools</button></div></div>
+  <p class="meta">Enter one name per line for each role. The planner shows one possible lineup using five different names. It never changes a pick or records a result.</p>
+  <div class="bar" style="margin-top:16px"><button id="before" aria-pressed="true">Before the draft</button><button id="after" aria-pressed="false">After entered picks</button></div>
+  <p class="meta" id="modeInfo"></p>
+  <div id="reserves"></div>
+  <div id="reserveSummary" role="status" aria-live="polite"></div>
+  <p class="meta" id="poolNotice">Your pools stay here until you clear them or reload. The series file and Undo cover game records only. Always check your pool names when switching series.</p>
+</section>
+<footer class="foot">Local coaching prototype · Manual entries · No live feed or network connection required.</footer>
+</main>
+<script id="rules">
+"use strict";
+const blank = () => ({picks:Array(10).fill(""),bans:Array(10).fill(""),winner:null});
+const clean = s => s.normalize("NFKC").trim().replace(/\s+/gu," ");
+const keyOf = s => clean(s).toLowerCase();
+function score(games){
+  return ["A","B"].map(t => games.filter(g=>g.winner===t).length);
+}
+function locks(games,k){
+  const taken = new Map();
+  for(let j=0;j<k;j++) games[j].picks.forEach((s,i)=>{
+    if(keyOf(s)) taken.set(keyOf(s),{name:clean(s),game:j+1,side:i<5?"A":"B"});
+  });
+  return taken;
+}
+function check(games,k){
+  const g=games[k], previous=locks(games,k), current=new Map(), bad=new Set(), errors=[];
+  let count=0;
+  for(const kind of ["bans","picks"]) g[kind].forEach((name,i)=>{
+    const key=keyOf(name),id=kind+i;
+    if(!key) return;
+    if(kind==="picks"){
+      count++;
+      if(previous.has(key)){
+        const item=previous.get(key);
+        bad.add(id);
+        errors.push(clean(name)+" was picked by Team "+item.side+" in Game "+item.game+". Choose another name.");
+      }
+    }
+    if(current.has(key)){
+      const other=current.get(key);
+      bad.add(id);bad.add(other);
+      errors.push(clean(name)+(kind==="picks" && other.startsWith("bans")?" is banned in this game.":" appears twice in this game."));
+    } else current.set(key,id);
+  });
+  return {bad,errors,count,ready:count===10 && errors.length===0};
+}
+function finish(games,side){
+  const k=games.length-1;
+  if(!["A","B"].includes(side)||games[k].winner||!check(games,k).ready || score(games).includes(3)) throw Error("Draft cannot be recorded.");
+  const copy=games.slice();
+  copy[k]={...games[k],winner:side};
+  if(!score(copy).includes(3)) copy.push(blank());
+  return copy;
+}
+function reopenAt(games,k){
+  if(!games[k]||!games[k].winner) throw Error("Choose a completed game.");
+  return games.slice(0,k).concat({...games[k],winner:null});
+}
+function validate(raw){
+  const invalid=()=>{throw Error("Invalid series. Your current board is unchanged.")};
+  if(!Array.isArray(raw)||!raw.length||raw.length>5) invalid();
+  const copy=[];
+  for(const g of raw){
+    if(!g||score(copy).includes(3)||!["A","B",null].includes(g.winner)) invalid();
+    for(const a of [g.picks,g.bans]) if(!Array.isArray(a)||a.length!==10||a.some(s=>typeof s!=="string"||s.length>48||/[\r\n\x00-\x1f]/.test(s))) invalid();
+    copy.push({picks:g.picks.slice(),bans:g.bans.slice(),winner:g.winner});
+    if(g.winner&&!check(copy,copy.length-1).ready) invalid();
+    if(!g.winner&&copy.length!==raw.length) invalid();
+  }
+  if(copy[copy.length-1].winner&&!score(copy).includes(3)) invalid();
+  return copy;
+}
+const roles=["Top","Jungle","Mid","Bot","Support"];
+function parsePool(text){
+  const byKey=new Map();
+  for(const line of text.split(/\r?\n/)){
+    const name=clean(line), key=keyOf(name);
+    if(!key)continue;
+    if(name.length>48)throw Error("Limit each name to 48 characters.");
+    if(!byKey.has(key))byKey.set(key,name);
+    if(byKey.size>60)throw Error("Use at most 60 distinct names in each role.");
+  }
+  return byKey;
+}
+// Match the remaining roles while preserving every fixed choice.
+// Each alternative is checked independently, never by holding four other names constant.
+function planLineup(columns){
+  function feasible(fixed){
+    const held=new Set(fixed.values()),owner=new Map();
+    if(held.size!==fixed.size)return false;
+    function assign(i,seen){
+      for(const name of columns[i].free){
+        if(held.has(name)||seen.has(name))continue;
+        seen.add(name);
+        if(!owner.has(name)||assign(owner.get(name),seen)){
+          owner.set(name,i);return true;
+        }
+      }
+      return false;
+    }
+    return columns.every((_,i)=>fixed.has(i)||assign(i,new Set()));
+  }
+  const chosen=new Map();
+  const lineup=columns.map((col,i)=>{
+    const viable=col.free.filter(name=>feasible(new Map([[i,name]])));
+    const picked=viable.find(name=>feasible(new Map([...chosen,[i,name]])));
+    if(picked===undefined)throw Error("No feasible assignment.");
+    chosen.set(i,picked);
+    const label=key=>col.display[col.free.indexOf(key)];
+    return {role:roles[i],name:label(picked),viable:viable.map(label),
+      excluded:col.free.filter(key=>!viable.includes(key)).map(label)};
+  });
+  return lineup;
+}
+// Every role subset needs at least as many distinct names as roles.
+// Five roles mean only 31 subsets. Tight subsets reveal indispensable names.
+function analyzePools(raw,series,k,after){
+  const blocked=locks(series,k+(after?1:0)), display=new Map();
+  const columns=raw.map((text,index)=>{
+    let names;
+    try{names=parsePool(text)}catch(e){return {error:e.message,free:[],used:[],size:0}}
+    const free=[],used=[];
+    for(const [key,name] of names){
+      if(blocked.has(key)){const b=blocked.get(key);used.push({name,game:b.game,side:b.side})}
+      else {free.push(key);if(!display.has(key))display.set(key,name)}
+    }
+    return {free,used,display:free.map(key=>names.get(key)),size:names.size};
+  });
+  const draft=check(series,k);
+  if(columns.some(c=>c.error||!c.size))return {columns,status:"missing"};
+  if(after&&draft.errors.length)return {columns,status:"conflict"};
+  const tight=new Set();let worst=null;
+  for(let mask=1;mask<32;mask++){
+    const names=new Set(), group=[];
+    for(let i=0;i<5;i++)if(mask&(1<<i)){
+      group.push(roles[i]);
+      for(const key of columns[i].free)names.add(key);
+    }
+    const gap=group.length-names.size;
+    if(gap>0&&(!worst||gap>worst.gap||(gap===worst.gap&&group.length<worst.group.length))){
+      worst={gap,group,available:Array.from(names,key=>display.get(key))};
+    }
+    if(gap===0)for(const key of names)tight.add(key);
+  }
+  if(worst)return {columns,status:"short",...worst};
+  return {columns,status:"ready",critical:Array.from(tight,key=>display.get(key)),lineup:planLineup(columns)};
+}
+function samplePools(){
+  return ["Unit 01\nUnit 21\nUnit 23","Unit 23\nUnit 12","Unit 24\nUnit 25","Unit 26\nUnit 27","Unit 28\nUnit 29"];
+}
+function example(){
+  const g=blank();
+  g.picks=g.picks.map((_,i)=>"Unit "+String(i+1).padStart(2,"0"));
+  g.bans[0]="Unit 21";g.bans[5]="Unit 22";
+  const out=finish([g],"A");
+  out[1].picks[0]="Unit 21";out[1].picks[5]="Unit 12";
+  return out;
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+let games=[blank()],at=0,historyStack=[];
+const fields=[];
+function remember(){
+  historyStack.push(JSON.stringify({games,at}));
+  if(historyStack.length>120)historyStack.shift();
+  $("undo").disabled=false;
+}
+function replace(next,message){
+  remember(); games=next;at=games.length-1;render();$("notice").textContent=message;
+}
+function el(tag,txt,cls){
+  const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;
+}
+function field(kind,i){
+  const name=(kind==="picks"?"Pick ":"Ban ")+(1+i%5);
+  const label=el("label","");label.append(el("span",kind==="picks"?"0"+(1+i%5):"B"+(1+i%5),"slot"));
+  const inp=el("input","");inp.id=kind+i;inp.placeholder=name;inp.maxLength=48;inp.autocomplete="off";
+  inp.setAttribute("aria-label","Team "+(i<5?"A":"B")+" "+name);
+  inp.addEventListener("focus",()=>inp.dataset.dirty="");
+  inp.addEventListener("input",()=>{
+    if(!inp.dataset.dirty){remember();inp.dataset.dirty="1"}
+    games[at][kind][i]=inp.value;$("notice").textContent="";status();
+  });
+  label.append(inp);fields.push({inp,kind,i});return label;
+}
+for(let t=0;t<2;t++){
+  const panel=el("section","","team"),top=el("div","","pair"),body=el("div","","blocks");
+  const side=t?"B":"A";top.append(el("b",side),el("h3","Team "+side));
+  body.append(el("div","Picks · 5 required","eyebrow"));
+  for(let i=0;i<5;i++) body.append(field("picks",5*t+i));
+  const bans=el("div","","bans"),grid=el("div","");
+  bans.append(el("p","Bans · optional","eyebrow"),grid);
+  for(let i=0;i<5;i++) grid.append(field("bans",5*t+i));
+  body.append(bans);panel.append(top,body);$("teams").append(panel);
+}
+let project=false;
+const roleNodes=roles.map((role,i)=>{
+  const card=el("article",""),label=el("label",role),box=el("textarea","");
+  box.id="role"+i;box.rows=4;box.maxLength=3000;box.spellcheck=false;box.placeholder="One name per line";
+  box.setAttribute("aria-label",role+" pool");label.append(box);
+  const summary=el("strong",""),available=el("p","","open"),lost=el("p","","blocked");
+  card.append(label,summary,available,lost);$("reserves").append(card);
+  box.addEventListener("input",updateReserve);
+  return {box,summary,available,lost};
+});
+function updateReserve(){
+  $("before").setAttribute("aria-pressed",String(!project));$("after").setAttribute("aria-pressed",String(project));
+  const stats=analyzePools(roleNodes.map(n=>n.box.value||""),games,at,project);
+  const game=games[at],view=project?"After":"Before";
+  const stage=game.winner?(score(games.slice(0,at+1)).includes(3)?"Series ended. Historical review only.":"Recorded game."):"What-if view only. Unfilled slots are unknown.";
+  $("modeInfo").textContent=view+" Game "+(at+1)+" · "+(project?"Exclude both teams’ earlier and current picks. "+stage:"Exclude only earlier picks. Ignore this game’s picks and bans.")+" Bans expire after each game.";
+  stats.columns.forEach((c,i)=>{
+    const n=roleNodes[i];
+    n.box.setAttribute("aria-invalid",String(!!c.error));
+    n.summary.textContent=c.error||(!c.size?"Add names":c.free.length+" / "+c.size+" available");
+    n.available.textContent=c.free.length?"Available · "+c.display.join(", "):"";
+    n.lost.textContent=c.used.length?"Locked · "+c.used.map(x=>x.name+" (G"+x.game+" · "+x.side+")").join(", "):"";
+  });
+  const pane=$("reserveSummary");pane.replaceChildren();pane.className="";
+  function note(h,p,cls){pane.className=cls||"";pane.append(el("h3",h),el("p",p))}
+  if(stats.status==="missing")note("Add candidates to all five roles","Enter a name in every column and fix any input warnings. For a sample, use Load example, then Try sample pools and compare both views.","idle");
+  else if(stats.status==="conflict")note("Resolve draft conflicts first","The draft board lists the conflicting names. A forecast is unavailable while the draft is invalid.","warn");
+  else if(stats.status==="short")note("Short by "+stats.gap+" distinct "+(stats.gap===1?"name":"names"),stats.group.join(" + ")+" need "+stats.group.length+" distinct choices. Their combined pool has "+stats.available.length+(stats.available.length?" ("+stats.available.join(", ")+")":"")+". Add independent options to these pools.","warn");
+  else if(stats.critical.length)note("Five roles covered, with no backup for some choices","Losing any one of these names would break coverage. Keep "+stats.critical.join(", ")+".");
+  else note("Five distinct choices are possible","Coverage survives any single additional name becoming unavailable. This only checks the pools you entered.");
+  if(stats.lineup){
+    const list=el("ol","");
+    list.setAttribute("aria-label","One feasible lineup");
+    pane.append(el("h3",project?"One possible lineup after these picks":"One possible lineup before this draft","lineupTitle"),list);
+    for(const entry of stats.lineup){
+      const item=el("li","");
+      item.append(el("span",entry.role,"eyebrow"),el("strong",entry.name));
+      list.append(item);
+    }
+    pane.append(el("p","This example takes the first option in each list that keeps all five roles possible, from Top to Support. It ignores current bans and does not change the board.","meta"));
+    for(const entry of stats.lineup){
+      if(entry.excluded.length)pane.append(el("p",entry.role+" cannot use "+entry.excluded.join(", ")+" without leaving another role short."));
+    }
+  }
+}
+function changePools(lines){
+  if(roleNodes.some(n=>n.box.value)&&!confirm("Replace all five pools? This change cannot be undone."))return;
+  roleNodes.forEach((node,i)=>node.box.value=lines[i]);updateReserve();
+}
+$("samplePools").onclick=()=>changePools(samplePools());
+$("clearPools").onclick=()=>changePools(roles.map(()=>""));
+$("before").onclick=()=>{project=false;updateReserve()};
+$("after").onclick=()=>{project=true;updateReserve()};
+function status(){
+  updateReserve();
+  const v=check(games,at),g=games[at],box=$("feedback");
+  for(const {inp} of fields)inp.setAttribute("aria-invalid",String(v.bad.has(inp.id)));
+  $("count").textContent=v.count+" / 10 picks";
+  box.replaceChildren();box.className=v.errors.length?"error":"";
+  const lines=v.errors.length?v.errors:[g.winner?"Recorded for Team "+g.winner+". This game is read-only.":v.ready?"All ten picks are available. Record the winner when the game ends.":(10-v.count)+" picks remaining. A win requires a complete, valid draft."];
+  for(const message of lines)box.append(el("p",message));
+  $("winA").disabled=$("winB").disabled=!v.ready||!!g.winner;
+  $("decide").style.display=g.winner?"none":"flex";$("reopen").hidden=!g.winner;
+}
+function render(){
+  const g=games[at], tally=score(games),done=tally.includes(3);
+  $("notice").textContent="";$("undo").disabled=!historyStack.length;
+  $("score").textContent=tally.join("–");
+  $("stage").textContent=done?"Series complete · Team "+(tally[0]===3?"A":"B")+" wins":g.winner?"Game record":"Live draft";
+  $("title").textContent="Game "+(at+1)+(g.winner?" · Team "+g.winner+" won":" · Draft board");
+  $("games").replaceChildren();
+  for(let j=0;j<5;j++){
+    const b=el("button","G"+(j+1)+" · "+(games[j]?.winner||(games[j]?"Live":"—")));
+    b.disabled=!games[j];b.setAttribute("aria-current",String(j===at));b.onclick=()=>{at=j;render()};$("games").append(b);
+  }
+  for(const {inp,kind,i} of fields){inp.value=g[kind][i];inp.disabled=!!g.winner;inp.dataset.dirty=""}
+  const old=locks(games,at);$("total").textContent=old.size;$("pool").replaceChildren();
+  if(!old.size)$("pool").append(el("p","No earlier picks for this game.","meta"));
+  for(let j=1;j<=at;j++){
+    const div=el("div","","poolgame");div.append(el("div","Game "+j,"eyebrow"));
+    for(const item of old.values())if(item.game===j)div.append(el("span",item.name,"pill"));
+    $("pool").append(div);
+  }
+  status();
+}
+for(const side of ["A","B"])$("win"+side).onclick=()=>replace(finish(games,side),"Game recorded. Undo restores the draft.");
+$("undo").onclick=()=>{if(historyStack.length){({games,at}=JSON.parse(historyStack.pop()));render();$("notice").textContent="Last edit undone."}};
+$("reopen").onclick=()=>{if(at===games.length-1||confirm("Reopen Game "+(at+1)+" and remove subsequent games? Undo will restore them."))replace(reopenAt(games,at),"Draft reopened. You can now correct the picks or result.")};
+$("reset").onclick=()=>replace([blank()],"New series. Undo restores the previous board.");
+$("example").onclick=()=>replace(example(),"Fictional example. Try Unit 01 in Team B. Unit 21 is legal because it was only banned.");
+$("save").onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(games,null,2)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download="crosscheck-series.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$("load").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    if(f.size>100000)throw Error();
+    const input=validate(JSON.parse(await f.text()));replace(input,"Series imported. Undo restores your previous board.");
+  }catch{$("notice").textContent="Invalid series file. The current board is unchanged."}
+  e.target.value="";
+};
+render();
+</script>
+<script>
+(() => {
+  const seed = [{"picks":["Unit 01","Unit 02","Unit 03","Unit 04","Unit 05","Unit 06","Unit 07","Unit 08","Unit 09","Unit 10"],"bans":["Unit 21","","","","","Unit 22","","","",""],"winner":"A"},{"picks":["Unit 21","Unit 13","Unit 14","Unit 15","Unit 16","Unit 12","Unit 17","Unit 18","Unit 19","Unit 20"],"bans":["Unit 31","","","","","","","","",""],"winner":"B"},{"picks":["","","","","","","","","",""],"bans":["","","","","","","","","",""],"winner":null}];
+  const labels = ['Add Unit 31 to Jungle','Team B picks Unit 31','Undo opponent pick','Replay sample'];
+  const titles = ['Two roles share one option','All five roles have a pick','Team B takes Unit 31','Undo restores the lineup'];
+  const copy = [
+    'Top and Jungle both need Unit 23. Try a name that was only banned in Game 2.',
+    'The ban expired. Top keeps Unit 23 and Jungle can now take Unit 31.',
+    'The pick is legal. With Unit 31 gone, Top and Jungle share their last option again.',
+    'The game record rolled back. Your extra Jungle candidate stayed in the pool.'
+  ];
+  let step = -1;
+  function refresh() {
+    const stats = analyzePools(roleNodes.map(n => n.box.value), games, at, project);
+    const draft = check(games, at);
+    const ready = stats.status === 'ready';
+    if (draft.errors.length || (ready !== (step === 1 || step === 3)) ||
+        (!ready && stats.gap !== 1) || draft.count !== (step === 2 ? 1 : 0)) {
+      $('tourtitle').textContent = 'Sample state changed';
+      $('tourcopy').textContent = 'Restart the sample to return to the guided steps.';
+      $('tourbody').hidden = true;
+      $('advance').textContent = 'Restart sample'; step = -1; return;
+    }
+    $('tourintro').hidden = true;
+    $('tourbody').hidden = false;
+    $('restart').hidden = step === 3;
+    $('tourmatch').textContent = 'Game '+(at+1)+'   /   Team A  '+score(games).join('–')+'  Team B';
+    $('tourstage').textContent = locks(games, at).size + ' earlier picks locked';
+    $('tourtitle').textContent = titles[step];
+    $('tourcopy').textContent = copy[step];
+    $('advance').textContent = labels[step];
+    Array.from($('toursteps').children).forEach((item,i) => item.className = i === step ? 'current' : i < step ? 'passed' : '');
+    $('tourview').textContent = (project ? 'After entered picks' : 'Before the draft') + (ready ? ' · One possible lineup' : ' · Available names');
+    $('tourpick').textContent = 'Team B · Pick 01   '+ (games[at].picks[5] || 'Empty') + '   /   '+$('count').textContent;
+    const cards = $('tourcards');
+    cards.replaceChildren();
+    stats.columns.forEach((col,i) => {
+      const tight = !ready && stats.group.includes(roles[i]);
+      const card = el('div','',tight ? 'tight' : ready && i === 1 ? 'changed' : '');
+      const pick = ready ? stats.lineup[i].name : col.display[0];
+      const more = col.display.filter(n => n !== pick);
+      card.append(el('h2', roles[i]), el('strong',pick), el('p',more.length ? 'Also available: '+more.join(', ') : tight ? 'Shared only option' : 'Required here'));
+      cards.append(card);
+    });
+    const result = $('tourresult'); result.replaceChildren(); result.className = stats.status;
+    const summary = $('reserveSummary').children;
+    result.append(el('strong',summary[0].textContent), el('p',summary[1].textContent));
+  }
+  function start() {
+    document.body.className = 'guided';
+    replace(validate(seed), 'Synthetic series loaded.');
+    roleNodes.forEach((n,i) => n.box.value = samplePools()[i]);
+    $('before').click(); step = 0; refresh();
+  }
+  $('advance').onclick = () => {
+    if (step < 0 || step === 3) return start();
+    if (step === 0) {
+      $('role1').value += '\nUnit 31';
+      $('role1').dispatchEvent(new Event('input', {bubbles:true}));
+    } else if (step === 1) {
+      $('after').click();
+      $('picks5').value = 'Unit 31';
+      $('picks5').dispatchEvent(new Event('input', {bubbles:true}));
+    } else {
+      $('undo').click();
+    }
+    step++; refresh();
+  };
+  $('restart').onclick = start;
+  $('free').onclick = () => { document.body.className = ''; window.scrollTo(0,0); };
+  $('guide').onclick = () => {
+    if (confirm('Load the sample series and replace all five role pools? Export your series first if needed.')) {
+      start(); window.scrollTo(0,0);
+    }
+  };
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<style>
+body.practice>header,body.practice>main,#lab[hidden]{display:none}
+#lab{max-width:960px;margin:0 auto;padding:clamp(14px,3vw,34px)}
+#lab h1{font-size:clamp(24px,4vw,38px);max-width:720px;margin:10px 0 4px;line-height:1.2}
+#lab p{max-width:72ch}
+#lab .bar{margin-top:18px}
+#lab button[aria-pressed=true]{background:#103f43;color:white}
+#lab .matrix{display:grid;grid-template-columns:repeat(auto-fit,minmax(174px,1fr));gap:9px;margin:14px 0}
+#lab .matrix button{display:grid;gap:6px;text-align:left;padding:14px;align-content:start}
+#lab .matrix span{font-size:13px;font-weight:400}
+#lab .matrix button[data-loss=yes]:not([aria-pressed=true]){background:#fff1df;color:#713b12;border-color:#e4c688}
+#lab .series{margin-top:16px}
+#lab h2{font-size:19px;margin-bottom:5px}
+#lab #outcome{font-size:16px;font-weight:600;margin-bottom:6px}
+#lab .pair{justify-content:space-between}
+#lab #planner{margin:14px 0 0}
+</style>
+<section id="lab" hidden aria-labelledby="labTitle">
+  <div class="pair"><div class="eyebrow">GAME 5 · TIED 2–2 · 40 PRIOR PICKS</div>
+  <button id="labExit">Back to walkthrough</button></div>
+  <h1 id="labTitle">Which opponent pick breaks the lineup?</h1>
+  <p>Top and Jungle share Units 42 and 43. All five roles have two available options. Try losing one name, then give Jungle another option.</p>
+  <div class="bar"><button id="baseCase">Original pools</button><button id="addCover">Add Unit 50 to Jungle</button></div>
+  <div class="series">
+    <h2>Team B takes one name</h2>
+    <p id="baseline"></p>
+    <div class="matrix" id="matrix"></div>
+    <div role="status" aria-live="polite"><p id="outcome"></p><p id="witness"></p></div>
+    <button class="action" id="planner">Try this in the full planner</button>
+  </div>
+  <p class="foot">Each card counts distinct assignments left after that one pick. Counts describe this fictional exercise only. Unit 47 was banned in Game 4 and is available again here. Opening the planner loads the selected pick and five pools.</p>
+</section>
+<footer class="wrap foot">Crosscheck is independent. Riot Games does not endorse this tool. Views expressed here are our own and do not represent Riot Games or its production teams. Riot Games and associated marks belong to Riot Games, Inc.</footer>
+<script id="labCode">
+(() => {
+  // Counts come from exhaustive generation. Verify the verdict on each pick
+  // with the same live engine the full planner uses for manual entries.
+  const data = GAME_FIVE_DATA;
+  let variant = 0, selected = 'Unit 42';
+  function scenario(name) {
+    const series = validate(data.series);
+    series[4].picks[5] = name;
+    const pools = data.cases[variant].pools.map(pool => pool.join('\n'));
+    return {series, pools, result:analyzePools(pools,series,4,true)};
+  }
+  function show() {
+    const drill = data.cases[variant];
+    $('baseCase').setAttribute('aria-pressed', String(variant === 0));
+    $('addCover').setAttribute('aria-pressed', String(variant === 1));
+    const entries = Object.entries(drill.remaining);
+    const threats = entries.filter(([,count]) => count === 0).length;
+    $('baseline').textContent = drill.total+' initial lineups. '+threats+' of '+entries.length+' opposing choices remove every lineup.';
+    $('matrix').replaceChildren();
+    for (const [name,count] of entries) {
+      const b = el('button','');
+      b.setAttribute('aria-pressed',String(selected === name));
+      b.dataset.loss = count ? 'no' : 'yes';
+      b.append(el('strong', name), el('span',count ? count+' lineups left' : 'No lineup left'));
+      b.onclick = () => { selected = name; show(); $('matrix').children[entries.findIndex(row=>row[0]===name)].focus(); };
+      $('matrix').append(b);
+    }
+    const {result} = scenario(selected);
+    const ready = result.status === 'ready';
+    if(ready !== Boolean(drill.remaining[selected])) throw Error('Counts differ from live planner.');
+    $('outcome').textContent = 'After Team B takes '+selected+' · '+(ready?'All five roles covered':'Short by '+result.gap);
+    $('witness').textContent = ready ? result.lineup.map(x=>x.role+' '+x.name).join('  ·  ') :
+      result.group.join(' and ')+' both need '+result.available.join(', ')+'.';
+  }
+  function practice(mode) {
+    variant = mode;
+    if (!(selected in data.cases[variant].remaining)) selected = 'Unit 42';
+    show();
+  }
+  $('baseCase').onclick = () => practice(0);
+  $('addCover').onclick = () => practice(1);
+  $('labLaunch').onclick = () => {
+    document.body.className='practice'; $('lab').hidden=false;
+    practice(0); $('labExit').focus();
+  };
+  $('labExit').onclick = () => {
+    $('lab').hidden=true; document.body.className='guided'; $('labLaunch').focus();
+  };
+  $('planner').onclick = () => {
+    const {series,pools} = scenario(selected);
+    replace(series,'Game 5 practice. Team B took '+selected+'.');
+    roleNodes.forEach((r,i)=>r.box.value=pools[i]);
+    $('after').click(); $('lab').hidden=true; $('free').click();
+    $('after').focus();
+  };
+})();
+</script>

@@ -1,0 +1,8 @@
+<profile version="1.0">
+  <option name="myName" value="Crosscheck" />
+  <inspection_tool class="PyStatementEffect" enabled="true" level="WARNING" enabled_by_default="true" />
+  <inspection_tool class="PyUnreachableCode" enabled="true" level="WARNING" enabled_by_default="true" />
+  <inspection_tool class="PyUnusedLocal" enabled="true" level="WARNING" enabled_by_default="true" />
+  <inspection_tool class="PyPep8" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
+  <inspection_tool class="PyPep8Naming" enabled="true" level="WEAK WARNING" enabled_by_default="true" />
+</profile>
